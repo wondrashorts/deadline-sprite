@@ -26,24 +26,35 @@ input{width:72%;background:#141a33;color:#fff}button{background:#7c5cff;color:#f
 .card{background:#141a33;border-radius:14px;padding:14px;margin:10px 0}
 .badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#263}
 .overdue{background:#a11}.critical{background:#c60}.today{background:#a80}
-.this-week{background:#246}.later{background:#263}small{opacity:.75}</style>
+.this-week{background:#246}.later{background:#263}small{opacity:.75}
+.chip{background:#1b2347;border:1px solid #3a467a;color:#cdd8ff;font-size:13px;padding:6px 10px;margin:4px 4px 0 0}
+#summary{opacity:.85}</style>
 <h1>🧦 Deadline Sprite</h1>
 <p>Your tiny agent living in a Fly Sprite. Tell it a deadline in plain words;
 it sorts by urgency, tells you the next action, and exports a calendar.</p>
 <form id="f"><input id="t" placeholder="Submit hackathon entry in 3 days" autofocus>
 <button>Add</button></form>
+<p><small>Try:</small>
+<button class="chip" data-ex="Submit Hack-mas entry in 5 days">Submit Hack-mas entry in 5 days</button>
+<button class="chip" data-ex="Pay rent tomorrow">Pay rent tomorrow</button>
+<button class="chip" data-ex="Renew domain in 30 days">Renew domain in 30 days</button></p>
+<p id="summary"></p>
 <p><button id="sync">Sync GitLab issue due dates</button> <small id="syncmsg"></small></p>
 <p><a href="/digest" style="color:#9cf">text digest</a> ·
 <a href="/calendar.ics" style="color:#9cf">calendar (.ics)</a> ·
 <a href="/api/plan" style="color:#9cf">JSON plan</a></p>
 <div id="list"></div>
 <script>
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 async function refresh(){
   const p=await (await fetch('/api/plan')).json();
+  const hot=p.filter(i=>['overdue','critical','today'].includes(i.urgency)).length;
+  document.getElementById('summary').textContent=p.length?
+   p.length+' open deadline(s) · '+hot+' need attention now · next up: '+p[0].title+' ('+p[0].when+')':'';
   document.getElementById('list').innerHTML=p.length?p.map(i=>
    '<div class="card"><span class="badge '+i.urgency+'">'+i.urgency+'</span> <b>'+
-   i.title.replace(/</g,'&lt;')+'</b> — '+i.when+
-   '<br><small>Next: '+i.action+' · '+new Date(i.deadline).toLocaleString()+'</small> '+
+   esc(i.title)+'</b> — '+esc(i.when)+
+   '<br><small>Next: '+esc(i.action)+' · '+new Date(i.deadline).toLocaleString()+'</small> '+
    '<button onclick="done(\\''+i.id+'\\')">done</button></div>').join('')
    :'<p>No open deadlines. The sprite is quiet.</p>';
 }
@@ -57,6 +68,9 @@ document.getElementById('f').onsubmit=async e=>{e.preventDefault();
   const text=document.getElementById('t').value;
   const r=await fetch('/api/add',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});
   if(!r.ok)alert((await r.json()).error);document.getElementById('t').value='';refresh();};
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  document.getElementById('t').value=c.dataset.ex;
+  document.getElementById('f').requestSubmit();});
 refresh();
 </script>`;
 
