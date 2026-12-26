@@ -1,0 +1,1 @@
+{"description":"A tiny deterministic deadline agent living in a Fly.io Sprite — plain words in, urgency plan, digest and calendar out.","license":"MIT","name":"deadline-sprite","scripts":{"start":"node server.js","test":"node --test"},"type":"module","version":"1.0.0"}
